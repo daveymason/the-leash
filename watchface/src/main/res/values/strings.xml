@@ -1,0 +1,12 @@
+<resources>
+    <string name="watch_face_name">The Leash Tactical HUD</string>
+    <string name="theme_color_label">HUD Palette</string>
+    <string name="theme_cyberdog_gold">Cyberdog Gold</string>
+    <string name="theme_ops_green">Ops Matrix</string>
+    <string name="theme_alert_crimson">Alert Crimson</string>
+    <string name="theme_stealth_ice">Stealth Ice</string>
+    <string name="slot_insight_name">Top Status</string>
+    <string name="slot_posture_name">Shield Status</string>
+    <string name="slot_mode_name">Phone Link</string>
+    <string name="slot_bottom_name">Battery</string>
+</resources>

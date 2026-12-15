@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">The Leash</string>
+    <string name="tile_label">The Leash Triage</string>
+    <string name="tile_description">1-tap Wi-Fi Audit, BLE Sweep, and Baseline Lock for cyberdog.ie field audits.</string>
+    <string name="complication_label">The Leash Shield</string>
+    <string name="complication_insight_label">The Leash Sniff</string>
+    <string name="complication_link_label">The Leash Phone Link</string>
+</resources>

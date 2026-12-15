@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Cyberdog Obsidian & Gold Surface System -->
+    <color name="leash_background">#FF0D1012</color>
+    <color name="leash_surface">#FF161B1D</color>
+    <color name="leash_surface_alt">#FF1F2629</color>
+    <color name="leash_nav_bg">#FF121618</color>
+    <color name="leash_outline">#FF2C3538</color>
+    <color name="leash_on_surface">#FFF4EEE3</color>
+    <color name="leash_muted">#FFA7A095</color>
+
+    <!-- Brand Accents -->
+    <color name="leash_primary">#FFA67312</color>
+    <color name="leash_primary_variant">#FFD7B578</color>
+    <color name="leash_primary_container">#FF2B2212</color>
+
+    <!-- Semantic Status Palette -->
+    <color name="leash_ok">#FF34D399</color>
+    <color name="leash_ok_bg">#2434D399</color>
+    <color name="leash_warn">#FFF59E0B</color>
+    <color name="leash_warn_bg">#24F59E0B</color>
+    <color name="leash_alert">#FFF87171</color>
+    <color name="leash_alert_bg">#29F87171</color>
+    <color name="leash_gold_bg">#29D7B578</color>
+</resources>

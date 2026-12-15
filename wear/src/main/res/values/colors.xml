@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="leash_background">#FF090C0D</color>
+    <color name="leash_surface">#FF171C1D</color>
+</resources>

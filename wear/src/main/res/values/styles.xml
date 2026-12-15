@@ -1,0 +1,9 @@
+<resources>
+
+    <style name="MainActivityTheme.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/leash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_transparent</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/leash_surface</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.DeviceDefault</item>
+    </style>
+</resources>

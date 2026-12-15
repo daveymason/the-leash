@@ -1,0 +1,108 @@
+name: Android CI & Dependency Vulnerability Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Weekly automated CVE check (Monday 07:00 UTC)
+    - cron: '0 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  build-lint-test:
+    name: Build, Lint & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile, Lint (Debug & Release), Unit Test & Play Store AAB Bundles
+        run: ./gradlew :contract:test :mobile:lint :wear:lint :mobile:lintRelease :wear:lintRelease :watchface:lintRelease :mobile:testDebugUnitTest :mobile:bundleRelease :wear:bundleRelease :watchface:bundleRelease --no-daemon
+
+      - name: Upload Lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-reports
+          path: |
+            mobile/build/reports/lint-results-*.html
+            wear/build/reports/lint-results-*.html
+            watchface/build/reports/lint-results-*.html
+
+  dependency-cve-audit:
+    name: OSV Maven Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve release runtime dependencies
+        run: |
+          ./gradlew :mobile:dependencies --configuration releaseRuntimeClasspath \
+                    :wear:dependencies --configuration releaseRuntimeClasspath \
+                    --no-daemon > resolved-deps.txt
+
+      - name: Query OSV.dev for known CVEs/GHSAs
+        run: |
+          python3 - <<'EOF'
+          import json, re, sys, urllib.request
+
+          with open("resolved-deps.txt", encoding="utf-8") as f:
+              text = f.read()
+
+          pattern = re.compile(r'[+\\]---\s+([a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+):([^\s(]+)(?:\s+->\s+([^\s(]+))?')
+          deps = set()
+          for line in text.splitlines():
+              m = pattern.search(line)
+              if m:
+                  ver = m.group(3) or m.group(2)
+                  if ver not in ("{strictly", "(*)", "(c)", "(n)") and not ver.startswith("{"):
+                      deps.add((m.group(1), ver))
+
+          all_deps = sorted(deps)
+          print(f"Auditing {len(all_deps)} resolved Maven artifacts against OSV.dev...")
+          queries = [{"package": {"name": ga, "ecosystem": "Maven"}, "version": ver} for ga, ver in all_deps]
+          vulns = []
+          for i in range(0, len(queries), 100):
+              req = urllib.request.Request(
+                  "https://api.osv.dev/v1/querybatch",
+                  data=json.dumps({"queries": queries[i:i+100]}).encode("utf-8"),
+                  headers={"Content-Type": "application/json"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+              for idx, res in enumerate(data.get("results", [])):
+                  if res.get("vulns"):
+                      ga, ver = all_deps[i + idx]
+                      for v in res["vulns"]:
+                          vulns.append((ga, ver, v["id"]))
+
+          if vulns:
+              print("VULNERABILITIES FOUND:")
+              for ga, ver, vid in vulns:
+                  print(f"  - {ga}:{ver} -> {vid}")
+              sys.exit(1)
+          print("PASS: 0 known vulnerabilities found across all resolved dependencies.")
+          EOF

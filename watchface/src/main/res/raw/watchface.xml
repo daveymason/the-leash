@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:09:36" />
+
+    <UserConfigurations>
+        <ColorConfiguration
+            id="themeColor"
+            displayName="theme_color_label"
+            defaultValue="cyberdog_gold">
+            <!-- index 0 = primary accent, index 1 = highlight accent, index 2 = soft text tint -->
+            <ColorOption id="cyberdog_gold" displayName="theme_cyberdog_gold" colors="#FF9A6A0F #FFD7B578 #FFF4EEE3" />
+            <ColorOption id="ops_green" displayName="theme_ops_green" colors="#FF1F8A4C #FF8BD49C #FFE8F7EC" />
+            <ColorOption id="alert_crimson" displayName="theme_alert_crimson" colors="#FFB91C1C #FFF97373 #FFFFEAEA" />
+            <ColorOption id="stealth_ice" displayName="theme_stealth_ice" colors="#FF0E7490 #FF67E8F9 #FFECFEFF" />
+        </ColorConfiguration>
+    </UserConfigurations>
+
+    <Scene backgroundColor="#FF090C0D">
+        <!-- Darkened Cyberdog emblem watermark (hidden in ambient mode for OLED burn-in safety) -->
+        <PartImage x="55" y="56" width="340" height="340" alpha="185">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Image resource="cyberdog_emblem_bg" />
+        </PartImage>
+
+        <!-- Outer bezel track + live seconds sweep arc (hidden in ambient mode) -->
+        <PartDraw x="0" y="0" width="450" height="450">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Arc centerX="225" centerY="225" width="434" height="434" startAngle="0" endAngle="360">
+                <Stroke color="#FF1E2628" thickness="5" />
+            </Arc>
+            <Arc centerX="225" centerY="225" width="434" height="434" startAngle="0" endAngle="360" direction="CLOCKWISE">
+                <Transform target="endAngle" value="[SECOND] * 6" />
+                <Stroke color="[CONFIGURATION.themeColor.0]" thickness="5" cap="ROUND" />
+            </Arc>
+        </PartDraw>
+
+        <!-- SLOT 1: Clean single-line top status pill (generous clearance from circular bezel) -->
+        <ComplicationSlot
+            x="92"
+            y="64"
+            width="266"
+            height="44"
+            slotId="1"
+            name="slot_insight_name"
+            displayName="slot_insight_name"
+            supportedTypes="LONG_TEXT SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy
+                defaultSystemProvider="DAY_AND_DATE"
+                defaultSystemProviderType="SHORT_TEXT"
+                primaryProvider="ie.cyberdog.theleash/ie.cyberdog.theleash.complication.LeashInsightComplicationService"
+                primaryProviderType="LONG_TEXT" />
+            <BoundingRoundBox x="0" y="0" width="266" height="44" cornerRadius="22" />
+
+            <Complication type="LONG_TEXT">
+                <PartDraw x="0" y="0" width="266" height="44">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <RoundRectangle x="2" y="2" width="262" height="40" cornerRadiusX="20" cornerRadiusY="20">
+                        <Fill color="#D9141A1C" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="2" />
+                    </RoundRectangle>
+                </PartDraw>
+                <PartText x="16" y="10" width="234" height="24">
+                    <Variant mode="AMBIENT" target="alpha" value="150" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="266" height="44">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <RoundRectangle x="2" y="2" width="262" height="40" cornerRadiusX="20" cornerRadiusY="20">
+                        <Fill color="#D9141A1C" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="2" />
+                    </RoundRectangle>
+                </PartDraw>
+                <PartText x="16" y="10" width="234" height="24">
+                    <Variant mode="AMBIENT" target="alpha" value="150" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- Center Digital Clock (HH:mm — seconds handled by outer bezel arc) -->
+        <DigitalClock x="45" y="130" width="360" height="94">
+            <Variant mode="AMBIENT" target="alpha" value="185" />
+            <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="360" height="94">
+                <Font family="SYNC_TO_DEVICE" size="86" weight="BOLD" color="[CONFIGURATION.themeColor.2]" />
+            </TimeText>
+        </DigitalClock>
+
+        <!-- Clean Date Line -->
+        <PartText x="95" y="226" width="260" height="26">
+            <Variant mode="AMBIENT" target="alpha" value="140" />
+            <Text align="CENTER" ellipsis="TRUE">
+                <Font family="SYNC_TO_DEVICE" size="17" weight="NORMAL" color="[CONFIGURATION.themeColor.1]">
+                    <Template>%s · %02d %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- SLOT 2: Bottom-Left SHIELD Status (auto-red on ALERT / LOST) -->
+        <ComplicationSlot
+            x="54"
+            y="268"
+            width="110"
+            height="110"
+            slotId="2"
+            name="slot_posture_name"
+            displayName="slot_posture_name"
+            supportedTypes="RANGED_VALUE SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy
+                defaultSystemProvider="WATCH_BATTERY"
+                defaultSystemProviderType="RANGED_VALUE"
+                primaryProvider="ie.cyberdog.theleash/ie.cyberdog.theleash.complication.LeashComplicationService"
+                primaryProviderType="RANGED_VALUE" />
+            <BoundingOval x="0" y="0" width="110" height="110" />
+
+            <Complication type="RANGED_VALUE">
+                <PartDraw x="0" y="0" width="110" height="110">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="4" y="4" width="102" height="102">
+                        <Fill color="#E6141A1C" />
+                    </Ellipse>
+                    <Arc centerX="55" centerY="55" width="94" height="94" startAngle="225" endAngle="495" direction="CLOCKWISE">
+                        <Stroke color="#FF283235" thickness="6" cap="ROUND" />
+                    </Arc>
+                    <Arc centerX="55" centerY="55" width="94" height="94" startAngle="225" endAngle="495" direction="CLOCKWISE">
+                        <Transform target="endAngle" value="225 + (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN])) * 270" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND" />
+                    </Arc>
+                </PartDraw>
+                <PartDraw x="0" y="0" width="110" height="110" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Transform target="alpha" value="([COMPLICATION.RANGED_VALUE_VALUE] >= 80) ? 255 : 0" />
+                    <Ellipse x="4" y="4" width="102" height="102">
+                        <Fill color="#38F97373" />
+                    </Ellipse>
+                    <Arc centerX="55" centerY="55" width="94" height="94" startAngle="225" endAngle="495" direction="CLOCKWISE">
+                        <Stroke color="#FFF97373" thickness="7" cap="ROUND" />
+                    </Arc>
+                </PartDraw>
+                <PartText x="13" y="30" width="84" height="20">
+                    <Variant mode="AMBIENT" target="alpha" value="130" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="12" weight="BOLD" color="[CONFIGURATION.themeColor.1]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText x="11" y="52" width="88" height="28">
+                    <Variant mode="AMBIENT" target="alpha" value="160" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText x="11" y="52" width="88" height="28" alpha="0">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Transform target="alpha" value="([COMPLICATION.RANGED_VALUE_VALUE] >= 80) ? 255 : 0" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFFF8A8A">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="110" height="110">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="4" y="4" width="102" height="102">
+                        <Fill color="#E6141A1C" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="2" />
+                    </Ellipse>
+                </PartDraw>
+                <PartText x="13" y="30" width="84" height="20">
+                    <Variant mode="AMBIENT" target="alpha" value="130" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="12" weight="BOLD" color="[CONFIGURATION.themeColor.1]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText x="11" y="52" width="88" height="28">
+                    <Variant mode="AMBIENT" target="alpha" value="160" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- SLOT 3: Bottom-Right PHONE Connection (ON / OFF / LOST) -->
+        <ComplicationSlot
+            x="286"
+            y="268"
+            width="110"
+            height="110"
+            slotId="3"
+            name="slot_mode_name"
+            displayName="slot_mode_name"
+            supportedTypes="SHORT_TEXT RANGED_VALUE EMPTY">
+            <DefaultProviderPolicy
+                defaultSystemProvider="STEP_COUNT"
+                defaultSystemProviderType="SHORT_TEXT"
+                primaryProvider="ie.cyberdog.theleash/ie.cyberdog.theleash.complication.LeashLinkComplicationService"
+                primaryProviderType="SHORT_TEXT" />
+            <BoundingOval x="0" y="0" width="110" height="110" />
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="110" height="110">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="4" y="4" width="102" height="102">
+                        <Fill color="#E6141A1C" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="2" />
+                    </Ellipse>
+                </PartDraw>
+                <PartText x="13" y="30" width="84" height="20">
+                    <Variant mode="AMBIENT" target="alpha" value="130" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="12" weight="BOLD" color="[CONFIGURATION.themeColor.1]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+                <PartText x="11" y="52" width="88" height="28">
+                    <Variant mode="AMBIENT" target="alpha" value="160" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+
+            <Complication type="RANGED_VALUE">
+                <PartDraw x="0" y="0" width="110" height="110">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <Ellipse x="4" y="4" width="102" height="102">
+                        <Fill color="#E6141A1C" />
+                    </Ellipse>
+                    <Arc centerX="55" centerY="55" width="94" height="94" startAngle="225" endAngle="495" direction="CLOCKWISE">
+                        <Stroke color="#FF283235" thickness="6" cap="ROUND" />
+                    </Arc>
+                    <Arc centerX="55" centerY="55" width="94" height="94" startAngle="225" endAngle="495" direction="CLOCKWISE">
+                        <Transform target="endAngle" value="225 + (([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN])) * 270" />
+                        <Stroke color="[CONFIGURATION.themeColor.0]" thickness="6" cap="ROUND" />
+                    </Arc>
+                </PartDraw>
+                <PartText x="11" y="42" width="88" height="28">
+                    <Variant mode="AMBIENT" target="alpha" value="160" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+
+        <!-- SLOT 4: Bottom-Center Battery Percentage -->
+        <ComplicationSlot
+            x="179"
+            y="358"
+            width="92"
+            height="44"
+            slotId="4"
+            name="slot_bottom_name"
+            displayName="slot_bottom_name"
+            supportedTypes="SHORT_TEXT EMPTY">
+            <DefaultProviderPolicy
+                defaultSystemProvider="WATCH_BATTERY"
+                defaultSystemProviderType="SHORT_TEXT" />
+            <BoundingRoundBox x="0" y="0" width="92" height="44" cornerRadius="22" />
+
+            <Complication type="SHORT_TEXT">
+                <PartDraw x="0" y="0" width="92" height="44">
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+                    <RoundRectangle x="2" y="2" width="88" height="40" cornerRadiusX="20" cornerRadiusY="20">
+                        <Fill color="#E6141A1C" />
+                        <Stroke color="#FF2C3538" thickness="2" />
+                    </RoundRectangle>
+                </PartDraw>
+                <PartText x="8" y="10" width="76" height="24">
+                    <Variant mode="AMBIENT" target="alpha" value="140" />
+                    <Text align="CENTER" ellipsis="TRUE">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="[CONFIGURATION.themeColor.2]">
+                            <Template>%s%%<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+    </Scene>
+</WatchFace>

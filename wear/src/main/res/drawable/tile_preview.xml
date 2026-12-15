@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <!-- Dark OLED tile background -->
+    <path
+        android:fillColor="#FF090C0D"
+        android:pathData="M0,0 L192,0 L192,192 L0,192 Z" />
+    <!-- Status header accent pill -->
+    <path
+        android:fillColor="#FF8BD49C"
+        android:pathData="M56,28 L136,28 C139,28 141,30 141,33 C141,36 139,38 136,38 L56,38 C53,38 51,36 51,33 C51,30 53,28 56,28 Z" />
+    <!-- Primary chip 1 (Wi-Fi Audit) -->
+    <path
+        android:fillColor="#FF9A6A0F"
+        android:pathData="M34,54 L158,54 C166,54 172,60 172,68 C172,76 166,82 158,82 L34,82 C26,82 20,76 20,68 C20,60 26,54 34,54 Z" />
+    <!-- Primary chip 2 (BLE Sweep) -->
+    <path
+        android:fillColor="#FF9A6A0F"
+        android:pathData="M34,92 L158,92 C166,92 172,98 172,106 C172,114 166,120 158,120 L34,120 C26,120 20,114 20,106 C20,98 26,92 34,92 Z" />
+    <!-- Secondary chip 3 (Lock Baseline) -->
+    <path
+        android:fillColor="#FF1F2628"
+        android:pathData="M42,130 L150,130 C158,130 164,136 164,144 C164,152 158,158 150,158 L42,158 C34,158 28,152 28,144 C28,136 34,130 42,130 Z" />
+</vector>

@@ -1,0 +1,125 @@
+<resources>
+    <string name="app_name">The Leash</string>
+    <string name="brand_domain">cyberdog.ie</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_radar">Radar</string>
+    <string name="nav_guard">Guard</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_setup">Setup</string>
+
+    <!-- Top Status Pills -->
+    <string name="top_pill_ready">READY</string>
+    <string name="top_pill_setup">SETUP</string>
+    <string name="top_pill_alert">ALERT</string>
+    <string name="top_pill_guard_on">GUARD ON</string>
+
+    <!-- Radar Tab (Home) -->
+    <string name="hero_badge_standby">STANDBY</string>
+    <string name="hero_default_headline">Ready to sniff</string>
+    <string name="hero_default_subtitle">Tap a scan below or trigger from your Wear OS watch.</string>
+    <string name="hero_cta_sniff">Sniff Wi-Fi Now</string>
+    <string name="hero_cta_setup">Unlock Sensors</string>
+    <string name="quick_sweeps_label">Quick sweeps</string>
+
+    <string name="trigger_wifi_button">Wi-Fi Audit</string>
+    <string name="trigger_wifi_sub">Weak APs &amp; Evil Twins</string>
+    <string name="trigger_ble_button">BLE Sweep</string>
+    <string name="trigger_ble_sub">Trackers &amp; RF Tools</string>
+    <string name="trigger_subnet_button">Subnet Census</string>
+    <string name="trigger_subnet_sub_locked">Confirm auth in Setup</string>
+    <string name="trigger_subnet_sub_ready">LAN hosts &amp; ports</string>
+    <string name="trigger_cell_button">Cell Guard</string>
+    <string name="trigger_cell_sub">2G drops &amp; carrier</string>
+
+    <string name="latest_result_label">Latest sweep</string>
+    <string name="command_meta_inline">%1$s · %2$s</string>
+    <string name="evidence_label">Captured evidence</string>
+    <string name="remediation_card_title">CIS v8 &amp; site-hygiene guidance</string>
+
+    <!-- Permission Action Card -->
+    <string name="permission_card_title">Permission needed</string>
+    <string name="permission_required_bluetooth_message">BLE Sweep requires Bluetooth scan access to spot nearby trackers and RF tools.</string>
+    <string name="permission_required_cellular_message">Cell Guard requires cellular radio and location access to check for 2G drops and carrier parity.</string>
+    <string name="permission_required_wifi_message">Wi-Fi Audit requires Wi-Fi and location access to inspect nearby network security.</string>
+    <string name="grant_bluetooth_button">Grant Bluetooth access</string>
+    <string name="grant_cellular_button">Grant cellular access</string>
+    <string name="grant_wifi_button">Grant Wi-Fi access</string>
+
+    <!-- Guard Tab -->
+    <string name="guard_card_label">Real-time watchdog</string>
+    <string name="guard_title">Active Guard</string>
+    <string name="guard_subtitle">Watches your phone silently and alerts your Wear OS watch face in crimson if a threat hits.</string>
+    <string name="guard_pill_active">ACTIVE</string>
+    <string name="guard_pill_paused">PAUSED</string>
+    <string name="guard_switch_label">Enable Active Guard alerts to watch</string>
+    <string name="guard_bullet_1">• Wi-Fi Evil Twin &amp; open-network downgrades</string>
+    <string name="guard_bullet_2">• Captive portal redirects on joined networks</string>
+    <string name="guard_bullet_3">• 2G cellular drops &amp; carrier PLMN mismatches</string>
+
+    <string name="listener_label">Wear OS companion</string>
+    <string name="listener_ready">Listening for verified watch commands</string>
+    <string name="listener_hint">Pair with The Leash Tactical HUD watch face for 1-tap Sniff, live SHIELD ring, and phone-left-behind alerts.</string>
+
+    <string name="baseline_card_title">Site baseline &amp; diff</string>
+    <string name="baseline_unlocked_summary">Lock a snapshot when you enter a room so later scans show only what changed.</string>
+    <string name="baseline_locked_summary">Baseline active — subsequent sweeps highlight new APs, new hosts, and persistent trackers.</string>
+    <string name="baseline_metric_aps">Wi-Fi APs</string>
+    <string name="baseline_metric_ble">BLE Beacons</string>
+    <string name="baseline_metric_hosts">LAN Hosts</string>
+    <string name="baseline_lock_button">Lock baseline</string>
+    <string name="baseline_clear_button">Clear</string>
+
+    <!-- Reports Tab -->
+    <string name="history_card_title">Encrypted vault</string>
+    <string name="history_vault_badge">AES-256-GCM · Local only</string>
+    <string name="history_empty">No sweeps saved yet. Run a scan from Radar or your watch—results stay encrypted on this phone.</string>
+    <string name="history_summary">%1$d encrypted run(s) stored locally</string>
+    <string name="history_list_label">Recent runs (tap to inspect)</string>
+    <string name="export_pdf_button">Export PDF</string>
+    <string name="export_md_button">Markdown</string>
+    <string name="export_json_button">JSON</string>
+    <string name="clear_history_button">Clear vault</string>
+    <string name="clear_history_dialog_title">Clear encrypted vault?</string>
+    <string name="clear_history_dialog_body">This permanently deletes all locally stored sweeps and any locked site baseline.</string>
+    <string name="clear_history_confirm">Delete all</string>
+    <string name="export_no_records_toast">Run at least one sweep before exporting a report.</string>
+    <string name="export_failed_toast">Could not export report: %1$s</string>
+
+    <!-- Setup Tab -->
+    <string name="onboarding_card_title">Sensor readiness</string>
+    <string name="sensor_wifi_label">Wi-Fi &amp; Location</string>
+    <string name="sensor_ble_label">Bluetooth LE</string>
+    <string name="sensor_cell_label">Cellular Radio</string>
+    <string name="sensor_notify_label">Pocket Alerts</string>
+    <string name="status_ready_short">Ready</string>
+    <string name="status_missing_short">Missing</string>
+    <string name="onboarding_grant_all_button">Review &amp; grant access</string>
+    <string name="phone_state_clarification">Note: Android labels the Cellular Radio check under "Phone calls"—The Leash never makes, answers, or reads phone calls.</string>
+
+    <string name="roe_card_title">Rules of engagement</string>
+    <string name="roe_pill_authorized">AUTHORIZED</string>
+    <string name="roe_pill_locked">LOCKED</string>
+    <string name="roe_status_unlocked">Active scope unlocked (%1$s)</string>
+    <string name="roe_status_locked">Confirm authorization before running Subnet Census</string>
+    <string name="roe_reference_hint">Engagement / Signed Letter ID (optional)</string>
+    <string name="roe_checkbox_label">I confirm written authorization (or network ownership) for active local subnet discovery.</string>
+    <string name="roe_redirect_toast">Confirm authorization under Setup before running Subnet Census.</string>
+
+    <string name="about_card_title">About &amp; legal</string>
+    <string name="about_summary">The Leash v1.0 · Open Source (Apache-2.0)\n100% local processing by cyberdog.ie</string>
+    <string name="about_privacy_button">Privacy Policy</string>
+    <string name="about_terms_button">Terms &amp; Disclaimer</string>
+
+    <!-- Prominent Location Disclosure (Google Play Policy) -->
+    <string name="location_disclosure_title">Why The Leash uses Location access</string>
+    <string name="location_disclosure_body">Android requires Location permission to read Wi-Fi SSID/BSSID security details and serving cellular tower telemetry during user-initiated audits—including sweeps triggered from your paired Wear OS watch while the phone is in your pocket.\n\nNote: Android also displays the Cellular Radio check under its "Phone calls" permission label—The Leash never makes or reads phone calls.\n\nAll data stays 100% local on your phone, encrypted with Android Keystore, and is never uploaded.</string>
+    <string name="location_disclosure_continue">Continue</string>
+    <string name="location_disclosure_cancel">Not now</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="fgs_channel_name">Active Field Audits</string>
+    <string name="fgs_channel_description">Displayed briefly while The Leash executes a watch-triggered wireless or local-network audit.</string>
+    <string name="fgs_notification_title">The Leash · Running %1$s</string>
+    <string name="fgs_notification_body">Executing authorized local audit sweep and returning summary to Wear OS.</string>
+</resources>
