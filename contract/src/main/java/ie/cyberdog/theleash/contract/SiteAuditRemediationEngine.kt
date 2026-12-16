@@ -9,15 +9,23 @@ data class RemediationGuidance(
 
 object SiteAuditRemediationEngine {
 
+    private val adminPortRegex = Regex("open:[^\\n]*\\b(22|445|3389)\\b", RegexOption.IGNORE_CASE)
+
     fun evaluate(receipt: WearCommandReceipt): List<RemediationGuidance> {
         val evidenceJoined = receipt.evidenceLines.joinToString("\n")
         val headlineAndDetail = "${receipt.statusHeadline}\n${receipt.statusDetail}"
         val combined = "$headlineAndDetail\n$evidenceJoined"
+        val nonSummaryLines = receipt.evidenceLines
+            .filterNot { line ->
+                line.startsWith("Nearby APs:", ignoreCase = true) ||
+                    line.startsWith("High-signal hits:", ignoreCase = true)
+            }
+            .joinToString("\n")
         val items = mutableListOf<RemediationGuidance>()
 
         when (receipt.action) {
-            AuditAction.WIFI_DEEP_SCAN -> evaluateWifi(combined, receipt.severity, items)
-            AuditAction.BT_RECON -> evaluateBle(combined, receipt.severity, items)
+            AuditAction.WIFI_DEEP_SCAN -> evaluateWifi(combined, nonSummaryLines, receipt.severity, items)
+            AuditAction.BT_RECON -> evaluateBle(combined, nonSummaryLines, receipt.severity, items)
             AuditAction.DEVICE_CENSUS -> evaluateSubnet(combined, receipt.severity, items)
             AuditAction.CELL_TOWER_AUDIT -> evaluateCellular(combined, receipt.severity, items)
             AuditAction.ACTIVE_GUARD -> evaluateActiveGuard(combined, receipt.severity, items)
@@ -26,9 +34,9 @@ object SiteAuditRemediationEngine {
 
         if (items.isEmpty() && receipt.severity == AuditSeverity.INFO) {
             items += RemediationGuidance(
-                controlRef = "Site Hygiene",
-                title = "No immediate anomalies flagged",
-                action = "Retain this snapshot as baseline evidence and re-verify periodically or after infrastructure changes.",
+                controlRef = "Pass · Site Hygiene",
+                title = "No findings flagged",
+                action = "All checked controls passed for this sweep. Lock a baseline snapshot if you want to monitor this room for changes.",
                 severity = AuditSeverity.INFO,
             )
         }
@@ -36,8 +44,13 @@ object SiteAuditRemediationEngine {
         return items.distinctBy { "${it.controlRef}:${it.title}" }
     }
 
+    private fun hasPositiveCount(text: String, token: String): Boolean =
+        Regex("\\b[1-9]\\d*\\s+${Regex.escape(token)}(?=\\b|\\W|$)", RegexOption.IGNORE_CASE)
+            .containsMatchIn(text)
+
     private fun evaluateWifi(
         text: String,
+        detailLines: String,
         severity: AuditSeverity,
         out: MutableList<RemediationGuidance>,
     ) {
@@ -49,15 +62,34 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.HIGH,
             )
         }
-        if (text.contains("WEP", ignoreCase = true) || text.contains("Weak active Wi-Fi (Open)", ignoreCase = true) || Regex("\\b[1-9]\\d* Open\\b").containsMatchIn(text)) {
+
+        val hasWep = hasPositiveCount(text, "WEP") ||
+            text.contains("Weak active Wi-Fi (WEP)", ignoreCase = true) ||
+            text.contains("Connected security: WEP", ignoreCase = true) ||
+            Regex("\\|\\s*WEP\\b", RegexOption.IGNORE_CASE).containsMatchIn(detailLines)
+        val hasOpen = hasPositiveCount(text, "Open") ||
+            text.contains("Weak active Wi-Fi (Open)", ignoreCase = true) ||
+            text.contains("Connected security: Open", ignoreCase = true) ||
+            Regex("\\|\\s*Open\\b", RegexOption.IGNORE_CASE).containsMatchIn(detailLines)
+        if (hasWep || hasOpen) {
             out += RemediationGuidance(
                 controlRef = "CIS 12.6 / Wireless Encryption",
-                title = "Eliminate Open and WEP wireless networks",
-                action = "Decommission WEP immediately, isolate guest SSIDs onto segmented VLANs with OWE or captive portal isolation, and enforce WPA2-AES or WPA3-SAE/Enterprise on corporate SSIDs.",
-                severity = if (text.contains("WEP", ignoreCase = true)) AuditSeverity.HIGH else AuditSeverity.MEDIUM,
+                title = if (hasWep) "Eliminate Open and WEP wireless networks" else "Eliminate unencrypted Open Wi-Fi networks",
+                action = if (hasWep) {
+                    "Decommission WEP immediately, isolate guest SSIDs onto segmented VLANs with OWE or captive portal isolation, and enforce WPA2-AES or WPA3-SAE/Enterprise on corporate SSIDs."
+                } else {
+                    "Isolate guest SSIDs onto segmented VLANs with OWE or captive portal isolation, and enforce WPA2-AES or WPA3-SAE/Enterprise on corporate SSIDs."
+                },
+                severity = if (hasWep) AuditSeverity.HIGH else AuditSeverity.MEDIUM,
             )
         }
-        if (text.contains("WPA1", ignoreCase = true) || text.contains("TKIP", ignoreCase = true)) {
+
+        val hasWpa1OrTkip = hasPositiveCount(text, "WPA1") ||
+            hasPositiveCount(text, "TKIP") ||
+            text.contains("Connected security: WPA1", ignoreCase = true) ||
+            text.contains("Weak active Wi-Fi (WPA1", ignoreCase = true) ||
+            Regex("\\b(WPA1|TKIP)\\b", RegexOption.IGNORE_CASE).containsMatchIn(detailLines)
+        if (hasWpa1OrTkip) {
             out += RemediationGuidance(
                 controlRef = "CIS 12.6 / Wireless Encryption",
                 title = "Disable legacy WPA1 / TKIP cipher suites",
@@ -65,7 +97,10 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.MEDIUM,
             )
         }
-        if (text.contains("WPS", ignoreCase = true) && !text.contains("0 WPS", ignoreCase = true)) {
+
+        val hasWps = hasPositiveCount(text, "WPS") ||
+            Regex("\\bWPS\\b", RegexOption.IGNORE_CASE).containsMatchIn(detailLines)
+        if (hasWps) {
             out += RemediationGuidance(
                 controlRef = "CIS 4.1 / Secure Configuration",
                 title = "Disable Wi-Fi Protected Setup (WPS)",
@@ -73,7 +108,11 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.MEDIUM,
             )
         }
-        if (text.contains("High-interest AP hardware", ignoreCase = true) || text.contains("Espressif", ignoreCase = true) || text.contains("Raspberry Pi", ignoreCase = true)) {
+
+        if (detailLines.contains("High-interest AP hardware", ignoreCase = true) ||
+            detailLines.contains("Espressif", ignoreCase = true) ||
+            detailLines.contains("Raspberry Pi", ignoreCase = true)
+        ) {
             out += RemediationGuidance(
                 controlRef = "CIS 1.1 / Asset Inventory",
                 title = "Verify unauthorized dev-board / IoT AP hardware",
@@ -81,6 +120,7 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.MEDIUM,
             )
         }
+
         if (text.contains("DIFF NEW:", ignoreCase = true) || (severity == AuditSeverity.HIGH && out.isEmpty())) {
             out += RemediationGuidance(
                 controlRef = "CIS 12.1 / Site Change Control",
@@ -93,6 +133,7 @@ object SiteAuditRemediationEngine {
 
     private fun evaluateBle(
         text: String,
+        detailLines: String,
         severity: AuditSeverity,
         out: MutableList<RemediationGuidance>,
     ) {
@@ -119,7 +160,12 @@ object SiteAuditRemediationEngine {
                 action = "A BLE tracker persisted across the baseline interval. Use handset sound/proximity checks to verify whether it belongs to staff or is an unauthorized tag.",
                 severity = AuditSeverity.HIGH,
             )
-        } else if (text.contains("AirTag", ignoreCase = true) || text.contains("SmartTag", ignoreCase = true) || text.contains("Tile Tracker", ignoreCase = true) || text.contains("Find My Tracker", ignoreCase = true)) {
+        } else if (hasPositiveCount(text, "tracker") ||
+            detailLines.contains("AirTag", ignoreCase = true) ||
+            detailLines.contains("SmartTag", ignoreCase = true) ||
+            detailLines.contains("Tile Tracker", ignoreCase = true) ||
+            detailLines.contains("Find My Tracker", ignoreCase = true)
+        ) {
             out += RemediationGuidance(
                 controlRef = "Physical & RF Site Hygiene",
                 title = "BLE tracking tag observed nearby",
@@ -127,7 +173,10 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.MEDIUM,
             )
         }
-        if (text.contains("Espressif", ignoreCase = true) || text.contains("ESP32", ignoreCase = true)) {
+        if (hasPositiveCount(text, "ESP32/IoT") ||
+            detailLines.contains("Espressif", ignoreCase = true) ||
+            detailLines.contains("ESP32", ignoreCase = true)
+        ) {
             out += RemediationGuidance(
                 controlRef = "CIS 1.1 / Asset Inventory",
                 title = "Audit nearby Espressif / ESP32 BLE devices",
@@ -150,7 +199,7 @@ object SiteAuditRemediationEngine {
         severity: AuditSeverity,
         out: MutableList<RemediationGuidance>,
     ) {
-        if (text.contains("445") || text.contains("3389") || text.contains("22") || text.contains("expose admin ports", ignoreCase = true) && !text.contains("0 expose admin ports", ignoreCase = true)) {
+        if (adminPortRegex.containsMatchIn(text) || hasPositiveCount(text, "expose admin ports")) {
             out += RemediationGuidance(
                 controlRef = "CIS 4.8 & 12.2 / Segmentation",
                 title = "Restrict administrative & file-sharing ports on Wi-Fi VLAN",
@@ -158,7 +207,7 @@ object SiteAuditRemediationEngine {
                 severity = AuditSeverity.MEDIUM,
             )
         }
-        if (text.contains("NEW HOSTS", ignoreCase = true) || text.contains("new host(s)", ignoreCase = true)) {
+        if (text.contains("NEW HOSTS", ignoreCase = true) || hasPositiveCount(text, "new host(s)")) {
             out += RemediationGuidance(
                 controlRef = "CIS 1.2 / Unauthorized Assets",
                 title = "Verify newly joined subnet hosts",
