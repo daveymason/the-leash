@@ -1,4 +1,4 @@
-![The Leash by cyberdog.ie](img/the-leash-banner.png)
+![The Leash: Smartwatch & Phone Security by cyberdog.ie](img/the-leash-banner.jpg)
 
 # The Leash — Wear OS Field Audit Console (`cyberdog.ie`)
 
