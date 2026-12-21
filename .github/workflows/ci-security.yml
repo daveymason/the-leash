@@ -27,7 +27,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Compile, Lint (Debug & Release), Unit Test & Play Store AAB Bundles
         run: ./gradlew :contract:test :mobile:lint :wear:lint :mobile:lintRelease :wear:lintRelease :watchface:lintRelease :mobile:testDebugUnitTest :mobile:bundleRelease :wear:bundleRelease :watchface:bundleRelease --no-daemon
@@ -56,7 +56,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Resolve release runtime dependencies
         run: |
