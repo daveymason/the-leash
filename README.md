@@ -1,3 +1,5 @@
+![The Leash by cyberdog.ie](img/the-leash-banner.png)
+
 # The Leash — Wear OS Field Audit Console (`cyberdog.ie`)
 
 **The Leash** is an open-source Wear OS and Android companion application built by **cyberdog.ie** for authorized wireless and local-network security posture audits.
@@ -22,7 +24,7 @@ A Wear OS smartwatch acts as an eyes-free wrist trigger and triage surface while
 
 ## Roadmap
 
-See [todo.md](todo.md) for the phased engineering, security, and release plan.
+See [ROADMAP.md](ROADMAP.md) for product milestones and [todo.md](todo.md) for the phased engineering, security, and release plan.
 
 ## Authorized Use & Legal Notice
 

@@ -106,3 +106,30 @@ jobs:
               sys.exit(1)
           print("PASS: 0 known vulnerabilities found across all resolved dependencies.")
           EOF
+
+  patroller:
+    name: The Patroller (Agent & MCP Lint)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint agent instructions & MCP configs
+        uses: daveymason/the-patroller@v0.3.0
+        with:
+          path: "."
+          format: "sarif"
+          fail-on: "high"
+          output: "patroller.sarif"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: patroller.sarif
+  # Note: Once The Guardian v0.7.x ships Gradle lockfile / libs.versions.toml parsing,
+  # replace the custom `dependency-cve-audit` OSV script above with `daveymason/the-guardian`.
